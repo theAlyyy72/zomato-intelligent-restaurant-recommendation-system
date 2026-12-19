@@ -39,6 +39,10 @@ def test_aggregate_reviews_one_row_per_restaurant():
     assert stats.loc["A", "pct_five_star"] == 0.5
     assert stats.loc["A", "pct_low_rating"] == 0.5
     assert stats.loc["A", "pct_with_pictures"] == 0.5
+    assert stats.loc["A", "pct_extreme_rating"] == 1.0  # a 5 and a 1
+    assert stats.loc["B", "pct_extreme_rating"] == 0.0
+    assert round(stats.loc["A", "rating_std"], 3) == 2.828
+    assert stats.loc["A", "pct_experienced_reviewers"] == 0.0
 
 
 def test_build_restaurant_table_keeps_restaurants_without_reviews():

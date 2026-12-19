@@ -16,12 +16,22 @@ def aggregate_reviews(reviews: pd.DataFrame) -> pd.DataFrame:
         {
             "review_count": grouped.size(),
             "avg_rating": grouped["rating"].mean(),
+            "rating_std": grouped["rating"].std(),
+            "pct_extreme_rating": grouped["rating"].apply(lambda s: s.isin([1, 5]).mean()),
             "pct_five_star": grouped["rating"].apply(lambda s: (s == 5).mean()),
             "pct_low_rating": grouped["rating"].apply(lambda s: (s <= 2).mean()),
             "avg_review_words": grouped["review_word_count"].mean(),
             "pct_with_pictures": grouped["pictures"].apply(lambda s: (s > 0).mean()),
             "avg_reviewer_followers": grouped["reviewer_followers"].mean(),
             "avg_reviewer_reviews": grouped["reviewer_total_reviews"].mean(),
+            "pct_experienced_reviewers": grouped["reviewer_total_reviews"].apply(
+                lambda s: (s > 25).mean()
+            ),
+            "rating_std": grouped["rating"].std(),
+            "pct_extreme_rating": grouped["rating"].apply(lambda s: s.isin([1.0, 5.0]).mean()),
+            "pct_experienced_reviewers": grouped["reviewer_total_reviews"].apply(
+                lambda s: (s > 25).mean()
+            ),
         }
     )
     return stats.reset_index().rename(columns={"restaurant": "name"})
