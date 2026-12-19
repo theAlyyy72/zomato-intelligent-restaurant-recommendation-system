@@ -7,7 +7,7 @@ engine, rating prediction, and a deployable web application.
 ## Project status
 
 - [x] Phase 1: Repository skeleton and raw data
-- [ ] Phase 2: Data understanding and cleaning
+- [x] Phase 2: Data understanding and cleaning
 - [ ] Phase 3: EDA and hypothesis testing
 - [ ] Phase 4: Feature engineering, sentiment analysis, clustering
 - [ ] Phase 5: Content-based recommendation engine
@@ -46,7 +46,24 @@ tests/       unit tests
 ## Setup
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+## Usage
+
+Rebuild the cleaned datasets from the raw files:
+
+```bash
+python -m src.data.make_dataset
+```
+
+Run the unit tests:
+
+```bash
+python -m pytest tests
+```
+
+Notebooks are meant to be run in order (`01` to `07`) with the project virtual
+environment selected as the Jupyter kernel.

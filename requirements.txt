@@ -1,15 +1,25 @@
+# Core data science
 pandas
 numpy
+scipy
 matplotlib
 seaborn
 scikit-learn
-scipy
-nltk
-xgboost
-shap
 joblib
+
+# NLP
+nltk
+wordcloud
+
+# Notebooks
 jupyter
+ipykernel
+
+# App (used in the deployment phase)
 fastapi
 uvicorn
+pydantic
 streamlit
+
+# Testing
 pytest
