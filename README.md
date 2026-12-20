@@ -10,8 +10,8 @@ engine, rating prediction, and a deployable web application.
 - [x] Phase 2: Data understanding and cleaning
 - [x] Phase 3: EDA and hypothesis testing
 - [x] Phase 4: Feature engineering and sentiment analysis (TF-IDF + Logistic Regression)
-- [ ] Phase 4b: Restaurant clustering and segments
-- [ ] Phase 5: Content-based recommendation engine
+- [x] Phase 4b: Restaurant clustering and segments (K-Means, 3 segments)
+- [x] Phase 5: Content-based recommendation engine
 - [ ] Phase 6: Rating prediction
 - [ ] Phase 7: FastAPI backend, Streamlit frontend, Docker, AWS
 
@@ -25,6 +25,7 @@ engine, rating prediction, and a deployable web application.
 | `data/processed/cleaned_reviews.csv` | 9,961 | Cleaned reviews with parsed metadata |
 | `data/processed/review_sentiment.csv` | 9,954 | Out-of-fold sentiment predictions per review |
 | `data/processed/restaurant_features.csv` | 105 | Restaurant-level feature table |
+| `data/processed/restaurant_clusters.csv` | 100 | Segment of each reviewed restaurant |
 
 Raw files are never modified. Cleaned versions are written to `data/processed/`.
 
@@ -33,6 +34,13 @@ Raw files are never modified. Cleaned versions are written to `data/processed/`.
 - **Sentiment:** TF-IDF (unigrams and bigrams) with Logistic Regression. Labels come from the star
   rating (1-2 negative, 2.5-3.5 neutral, 4-5 positive). Evaluation uses 5-fold cross-validation grouped by
   restaurant, so scores are measured on restaurants the model has not seen (macro F1 0.72).
+- **Clustering:** K-Means with k = 3 on 7 standardised features (price, rating, review engagement, menu breadth,
+  collections). Segments: Budget quick bites, Engaged mid-range spots, Featured top performers (silhouette 0.28,
+  bootstrap stability 0.79). Notebook `08_clustering.ipynb` is an addition to the original structure.
+- **Recommender:** content-based (the data has no user history and no coordinates). Similarity combines
+  cuisine TF-IDF, price, shrunk rating and customer segment; preferences (cuisines, budget, minimum rating) are
+  ranked with an explainable score. Offline proxy metrics beat random and "top rated" baselines
+  (3x cuisine overlap of random, 95% price-consistent, 100% catalogue coverage).
 - **Feature groups:** attribute features describe the restaurant; review features are computed from reviews
   and contain the rating, so they are never used to predict the rating (leakage).
 
