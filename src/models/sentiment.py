@@ -5,6 +5,10 @@ predict "how happy was this reviewer" from the review text alone.
 """
 from __future__ import annotations
 
+import inspect
+
+import inspect
+
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -24,30 +28,53 @@ def rating_to_sentiment(rating: pd.Series) -> pd.Series:
     return pd.Series(labels, index=rating.index, name="sentiment")
 
 
+def make_logistic_regression(C: float = 1.0) -> LogisticRegression:
+    """Logistic regression with regularisation strength C.
+
+    scikit-learn 1.10 replaced the parameter C by alpha = 1 / C and warns when C is used,
+    so the new name is used whenever the installed version supports it.
+    """
+    strength = (
+        {"alpha": 1.0 / C}
+        if "alpha" in inspect.signature(LogisticRegression).parameters
+        else {"C": C}
+    )
+    return LogisticRegression(
+        class_weight="balanced", max_iter=2000, random_state=RANDOM_STATE, **strength
+    )
+
+
+def build_tfidf_vectorizer() -> TfidfVectorizer:
+    """TF-IDF on cleaned review text (unigrams and bigrams, negations kept)."""
+    return TfidfVectorizer(
+        preprocessor=clean_text,
+        token_pattern=TOKEN_PATTERN,
+        stop_words=STOP_WORDS,
+        ngram_range=(1, 2),
+        min_df=3,
+        max_features=50000,
+        sublinear_tf=True,
+    )
+
+
+def _logistic_regression(C: float) -> LogisticRegression:
+    """Logistic regression with regularisation strength C.
+
+    scikit-learn 1.10 renamed the strength parameter (alpha = 1 / C) and deprecates C,
+    so the name that exists in the installed version is used.
+    """
+    if "alpha" in inspect.signature(LogisticRegression.__init__).parameters:
+        strength = {"alpha": 1.0 / C}
+    else:
+        strength = {"C": C}
+    return LogisticRegression(
+        class_weight="balanced", max_iter=2000, random_state=RANDOM_STATE, **strength
+    )
+
+
 def build_sentiment_pipeline(C: float = 1.0) -> Pipeline:
     """TF-IDF (unigrams and bigrams) followed by a class-balanced logistic regression."""
-    return Pipeline(
-        [
-            (
-                "tfidf",
-                TfidfVectorizer(
-                    preprocessor=clean_text,
-                    token_pattern=TOKEN_PATTERN,
-                    stop_words=STOP_WORDS,
-                    ngram_range=(1, 2),
-                    min_df=3,
-                    max_features=50000,
-                    sublinear_tf=True,
-                ),
-            ),
-            (
-                "classifier",
-                LogisticRegression(
-                    C=C, class_weight="balanced", max_iter=2000, random_state=RANDOM_STATE
-                ),
-            ),
-        ]
-    )
+    return Pipeline([("tfidf", build_tfidf_vectorizer()), ("classifier", _logistic_regression(C))])
 
 
 def out_of_fold_sentiment(

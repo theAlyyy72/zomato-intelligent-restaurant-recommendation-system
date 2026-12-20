@@ -12,7 +12,7 @@ engine, rating prediction, and a deployable web application.
 - [x] Phase 4: Feature engineering and sentiment analysis (TF-IDF + Logistic Regression)
 - [x] Phase 4b: Restaurant clustering and segments (K-Means, 3 segments)
 - [x] Phase 5: Content-based recommendation engine
-- [ ] Phase 6: Rating prediction
+- [x] Phase 6: Rating prediction (restaurant rating from attributes, review rating from text)
 - [ ] Phase 7: FastAPI backend, Streamlit frontend, Docker, AWS
 
 ## Data
@@ -41,6 +41,11 @@ Raw files are never modified. Cleaned versions are written to `data/processed/`.
   cuisine TF-IDF, price, shrunk rating and customer segment; preferences (cuisines, budget, minimum rating) are
   ranked with an explainable score. Offline proxy metrics beat random and "top rated" baselines
   (3x cuisine overlap of random, 95% price-consistent, 100% catalogue coverage).
+- **Rating prediction:** (A) restaurant average rating from attribute features with Ridge regression,
+  validated by repeated cross-validation and a 20-restaurant hold-out (attributes explain only a small part:
+  RMSE 0.47 vs 0.52 baseline); (B) review star rating from text with TF-IDF + Ridge (RMSE 0.80 vs 1.48 baseline,
+  R2 0.71, 81% within one star, validated on unseen restaurants). Review-based features are excluded from (A)
+  because they leak the target (R2 0.94 with leakage vs 0.11 without).
 - **Feature groups:** attribute features describe the restaurant; review features are computed from reviews
   and contain the rating, so they are never used to predict the rating (leakage).
 
