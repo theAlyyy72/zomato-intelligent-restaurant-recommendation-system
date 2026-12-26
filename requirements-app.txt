@@ -1,0 +1,11 @@
+# Minimal runtime dependencies of the web application (used by the Docker image)
+pandas
+numpy
+scipy
+scikit-learn
+joblib
+fastapi
+uvicorn
+pydantic
+streamlit>=1.50
+requests

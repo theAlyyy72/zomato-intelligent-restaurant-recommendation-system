@@ -7,7 +7,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from src.features.restaurant_table import explode_cuisines
+from src.features.restaurant_table import COST_BINS, explode_cuisines
 
 MIN_RESTAURANTS_PER_CUISINE = 5
 # "to 12 midnight", "to midnight" or a closing time between 1 AM and 4 AM
@@ -86,3 +86,35 @@ def engineer_restaurant_features(
     if review_sentiment is not None:
         out = out.merge(aggregate_sentiment(review_sentiment), on="name", how="left")
     return out
+
+
+def build_attribute_row(
+    feature_columns: list[str],
+    cost: float,
+    cuisines: list[str],
+    collection_count: int = 0,
+    serves_late: bool = False,
+    is_24_hours: bool = False,
+) -> pd.DataFrame:
+    """One-row feature table for a restaurant that is not in the data (for example a new restaurant).
+
+    The columns and their order are those used to train the rating model.
+    """
+    row = dict.fromkeys(feature_columns, 0)
+    row.update(
+        {
+            "cost": float(cost),
+            "log_cost": float(np.log1p(cost)),
+            "cost_bucket_code": int(pd.cut([cost], bins=COST_BINS, labels=False)[0]),
+            "cuisine_count": len(cuisines),
+            "collection_count": int(collection_count),
+            "has_collection": int(collection_count > 0),
+            "is_24_hours": int(is_24_hours),
+            "serves_late": int(serves_late),
+        }
+    )
+    for cuisine in cuisines:
+        column = f"cuisine_{_slug(cuisine)}"
+        if column in row:  # cuisines that are too rare to have their own flag only count in cuisine_count
+            row[column] = 1
+    return pd.DataFrame([row], columns=list(feature_columns))
